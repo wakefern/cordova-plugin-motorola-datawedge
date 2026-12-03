@@ -96,6 +96,7 @@ Special configuration for option 2:
 * You can wire a soft button to the barcode scanner by calling `datawedge.startScanner()`
 * Turn off the scanner manually using: `datawedge.stopScanner()`
 * Unregister for barcode scans by calling: `datawedge.unregisterBarcode()`
+* Report a completed scan outcome with `datawedge.scanFeedback('success')` or `datawedge.scanFeedback('failure')`. Android 11 and newer map these to the `CONFIRM` and `REJECT` haptic constants; older versions safely skip feedback.
 
 <h5>Magstripe:</h5>
 * Unregister for barcode scans by calling: `datawedge.unregisterMagstripe()`

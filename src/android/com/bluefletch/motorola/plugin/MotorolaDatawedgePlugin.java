@@ -4,7 +4,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 
 
 import org.apache.cordova.CallbackContext;
@@ -74,6 +76,35 @@ public class MotorolaDatawedgePlugin extends CordovaPlugin {
         else if ("scanner.softScanOff".equals(action)) {
             wedge.startScanning(false);
             callbackContext.success();
+        }
+        else if ("scanner.feedback".equals(action)) {
+            String outcome = args.optString(0);
+            if (!"success".equals(outcome) && !"failure".equals(outcome)) {
+                callbackContext.error("Scan feedback outcome must be success or failure.");
+                return true;
+            }
+
+            final int feedbackConstant = "success".equals(outcome)
+                ? HapticFeedbackConstants.CONFIRM
+                : HapticFeedbackConstants.REJECT;
+            cordova.getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                        Log.w(TAG, "Scan haptic feedback requires Android 11 or newer.");
+                        callbackContext.success(0);
+                        return;
+                    }
+                    boolean performed = cordova.getActivity()
+                        .getWindow()
+                        .getDecorView()
+                        .performHapticFeedback(feedbackConstant);
+                    if (!performed) {
+                        Log.w(TAG, "The system did not perform scan haptic feedback.");
+                    }
+                    callbackContext.success(performed ? 1 : 0);
+                }
+            });
         }
 
         //register for magstripe callbacks

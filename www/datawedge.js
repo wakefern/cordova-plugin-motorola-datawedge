@@ -91,7 +91,19 @@ DataWedge.prototype.stopScanner = function () {
     exec(null, null, 'MotorolaDataWedge', 'scanner.softScanOff', []);
 };
 
+/**
+ * Trigger native feedback for the completed scan outcome.
+ *
+ * @param outcome - "success" or "failure"
+ */
+DataWedge.prototype.scanFeedback = function (outcome) {
+    if (outcome !== "success" && outcome !== "failure") {
+        console.error("DataWedge.scanFeedback requires a success or failure outcome.");
+        return;
+    }
 
+    exec(null, null, 'MotorolaDataWedge', 'scanner.feedback', [outcome]);
+};
 
 
 //create instance
